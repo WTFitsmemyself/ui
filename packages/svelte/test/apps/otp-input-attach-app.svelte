@@ -6,4 +6,4 @@
   let { attach }: { attach: Attachment<HTMLElement> } = $props()
 </script>
 
-<OTPInput maxLength={4} aria-label="Code" {@attach attach} />
+<OTPInput maxLength={4} aria-label="Code" aria-busy {@attach attach} />
