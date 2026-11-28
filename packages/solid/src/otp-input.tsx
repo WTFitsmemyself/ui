@@ -24,25 +24,14 @@ type DivProps<State> = Omit<
   "defaultValue" | "onChange" | "onSelect"
 >
 
-// Props that belong to the input, which is what takes focus and is named.
-type InputProps = Pick<
-  JSX.IntrinsicElements["input"],
-  | "id"
-  | "autofocus"
-  | "aria-label"
-  | "aria-labelledby"
-  | "aria-describedby"
-  | "aria-invalid"
->
+// Props that belong to the input, which is what takes focus and is named: its
+// `id`, `autofocus`, and every `aria-*` prop. Only the naming ones were listed
+// before, so `aria-busy`, `aria-required` and the rest stayed on the root.
+type InputProps = Pick<JSX.IntrinsicElements["input"], "id" | "autofocus">
 
-const named = [
-  "id",
-  "autofocus",
-  "aria-label",
-  "aria-labelledby",
-  "aria-describedby",
-  "aria-invalid",
-] as const
+function isInputProp(key: string) {
+  return key === "id" || key === "autofocus" || key.startsWith("aria-")
+}
 
 /**
  * The root: the slots, and the one real input over them. `id`, `autofocus`
@@ -71,7 +60,7 @@ const OTPInput = /* @__PURE__ */ rootScope(function OTPInput(
     controller: props.controller,
     debug: props.debug,
   }))
-  const rest = omit(
+  const withoutOptions = omit(
     props,
     "value",
     "defaultValue",
@@ -89,10 +78,15 @@ const OTPInput = /* @__PURE__ */ rootScope(function OTPInput(
     "form",
     "controller",
     "debug",
-    "children",
-    ...named
+    "children"
   )
-  const slot = otp.slot("control", undefined, pick(props, named))
+  // The input's props go to it, and the rest to the root.
+  const rest = omit(withoutOptions, (key) => isInputProp(key))
+  const slot = otp.slot(
+    "control",
+    undefined,
+    omit(withoutOptions, (key) => !isInputProp(key))
+  )
   // The core writes the input's value, so Solid only renders where it starts.
   const initial = untrack(() => slot.value)
   const inputProps = defaultValueProps(
@@ -118,11 +112,6 @@ const OTPInput = /* @__PURE__ */ rootScope(function OTPInput(
     "div"
   )
 })
-
-// A live view of some of the props, by key.
-function pick(props: Record<string, any>, keys: readonly string[]) {
-  return omit(props, (key) => !keys.includes(key))
-}
 
 /**
  * Lays out a run of slots.

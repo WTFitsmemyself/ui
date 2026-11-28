@@ -26,16 +26,15 @@ type DivProps<State> = Omit<
   "defaultValue" | "onChange" | "onSelect"
 >
 
-// Props that belong to the input, which is what takes focus and is named.
-type InputProps = Pick<
-  React.ComponentProps<"input">,
-  | "id"
-  | "autoFocus"
-  | "aria-label"
-  | "aria-labelledby"
-  | "aria-describedby"
-  | "aria-invalid"
->
+// Props that belong to the input, which is what takes focus and is named: its
+// `id`, `autoFocus`, and every `aria-*` prop, so `aria-busy` and `aria-required`
+// mark the control too.
+type InputProps = Pick<React.ComponentProps<"input">, "id" | "autoFocus"> &
+  React.AriaAttributes
+
+function inputProp(key: string) {
+  return key === "id" || key === "autoFocus" || key.startsWith("aria-")
+}
 
 // Content, then the input after it, with function children resolved.
 function withInput<State>(
@@ -69,39 +68,28 @@ function OTPInputControl(props: InputProps) {
 
 /**
  * The root: the slots, and the one real input over them. `id`, `autoFocus`
- * and the `aria-*` naming props go to that input.
+ * and every `aria-*` prop go to that input.
  * @stable
  */
 function OTPInput({
   disabled,
   name,
-  id,
-  autoFocus,
-  "aria-label": label,
-  "aria-labelledby": labelledBy,
-  "aria-describedby": describedBy,
-  "aria-invalid": invalid,
   children,
   ...props
 }: OTPInputOptions & InputProps & DivProps<OTPInputState>) {
   const field = useFieldControl()
-  const input = (
-    <OTPInputControl
-      id={id}
-      autoFocus={autoFocus}
-      aria-label={label}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
-      aria-invalid={invalid}
-    />
-  )
+  const control: Record<string, unknown> = {}
+  const root: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(props)) {
+    ;(inputProp(key) ? control : root)[key] = value
+  }
   return (
     <parts.Root
-      {...props}
+      {...(root as React.ComponentProps<typeof parts.Root>)}
       disabled={disabled || field?.disabled}
       name={name ?? field?.name}
     >
-      {withInput(children, input)}
+      {withInput(children, <OTPInputControl {...(control as InputProps)} />)}
     </parts.Root>
   )
 }

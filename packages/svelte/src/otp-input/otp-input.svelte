@@ -21,7 +21,7 @@ and the `aria-*` naming attributes go to that input.
     usePrimitive,
     type PartProps,
   } from "../use-primitive.svelte"
-  import { inputAttributes } from "./context"
+  import { isInputAttribute } from "./context"
 
   let {
     value = $bindable(),
@@ -89,8 +89,8 @@ and the `aria-*` naming attributes go to that input.
   const split = $derived.by(() => {
     const own: Record<string | symbol, unknown> = { ...rest }
     const named: Record<string, unknown> = {}
-    for (const key of inputAttributes) {
-      if (!(key in own)) {
+    for (const key of Object.keys(own)) {
+      if (!isInputAttribute(key)) {
         continue
       }
       named[key] = own[key]

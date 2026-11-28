@@ -22,15 +22,12 @@ import { readOnlyOf } from "./text-control"
 
 const parts = createParts(otpInputPrimitive, { group: "div", separator: "div" })
 
-// Attributes that belong to the input, which is what takes focus and is named.
-const inputAttributes = [
-  "id",
-  "autofocus",
-  "aria-label",
-  "aria-labelledby",
-  "aria-describedby",
-  "aria-invalid",
-]
+// Attributes that belong to the input, which is what takes focus and is named:
+// its `id`, `autofocus`, and every `aria-*` attribute. Only the naming ones were
+// listed before, so `aria-busy`, `aria-required` and the rest stayed on the root.
+function isInputAttribute(name: string) {
+  return name === "id" || name === "autofocus" || name.startsWith("aria-")
+}
 
 /**
  * The root: the slots, and the one real input over them. `id`, `autofocus`
@@ -112,7 +109,7 @@ const OTPInput = withElement(
         const rest: Record<string, unknown> = {}
         named = {}
         for (const [key, value] of Object.entries(attrs)) {
-          ;(inputAttributes.includes(key) ? named : rest)[key] = value
+          ;(isInputAttribute(key) ? named : rest)[key] = value
         }
         return rest
       }

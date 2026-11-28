@@ -20,14 +20,9 @@ function slotIndex(el: HTMLElement) {
   return { index, id: String(index) }
 }
 
-// Names go to the input, which is what takes focus.
-const inputAttributes = [
-  "aria-label",
-  "aria-labelledby",
-  "aria-describedby",
-  "aria-invalid",
-  "autofocus",
-]
+// Every aria-* attribute goes to the input, which is what takes focus, not only
+// the naming ones: aria-busy, aria-required and the rest mark the control.
+const inputAttributes = ["autofocus", "aria-*"]
 
 // Roots that have their input, which keeps taking their attributes across reconnects.
 const withInput = new WeakSet<HTMLElement>()
